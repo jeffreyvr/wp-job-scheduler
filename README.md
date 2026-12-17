@@ -35,18 +35,16 @@ WPJobScheduler::instance()
     ->boot();
 ```
 
-Several plugins on the same site can boot the scheduler. Each `projectRootPath()` keeps its own recurring jobs, so one plugin does not cancel another plugin's actions. A plugin that only dispatches jobs can boot with an empty callback, or skip `scheduler()` entirely:
+Several plugins on the same site can boot the scheduler. Jobs are stored per `projectRootPath()`. `boot()` unschedules a job only when that root saved it and the current callback leaves it out. A plugin that only dispatches jobs can pass an empty callback, or skip `scheduler()`.
 
 ```php
 WPJobScheduler::instance()
     ->projectRootPath(__DIR__)
-    ->scheduler(function () {
-        // Jobs are dispatched on demand.
-    })
+    ->scheduler(function () {})
     ->boot();
 ```
 
-Call `group()` with a stable slug before `scheduler()` when that plugin's actions should use their own Action Scheduler group. Later `dispatch()` calls for that plugin's jobs keep using it.
+Call `group()` with a stable slug before `scheduler()` to put that plugin's actions in their own Action Scheduler group. `dispatch()` for that plugin's jobs uses the same group.
 
 ```php
 WPJobScheduler::instance()
