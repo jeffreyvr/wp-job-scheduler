@@ -16,7 +16,9 @@ trait Schedulable
 
     public static function validateScheduling($payload, $recurrence)
     {
-        if (\as_next_scheduled_action('wp_job_scheduler_handler', $payload, WPJobScheduler::instance()->group)) {
+        $scheduler = WPJobScheduler::forClass(static::class);
+
+        if (\as_next_scheduled_action('wp_job_scheduler_handler', $payload, $scheduler->group)) {
             return false;
         }
 
@@ -37,9 +39,11 @@ trait Schedulable
 
         $payload = array_merge($initialPayload, Handler::createPayloadFromInstance($job));
 
-        WPJobScheduler::instance()->schedule->add($payload);
+        $scheduler = WPJobScheduler::forClass(static::class);
 
-        if (\as_next_scheduled_action('wp_job_scheduler_handler', $payload, WPJobScheduler::instance()->group)) {
+        $scheduler->schedule->add($payload);
+
+        if (\as_next_scheduled_action('wp_job_scheduler_handler', $payload, $scheduler->group)) {
             return;
         }
 
@@ -47,6 +51,6 @@ trait Schedulable
             return;
         }
 
-        \as_schedule_recurring_action(time(), $interval, 'wp_job_scheduler_handler', $payload, WPJobScheduler::instance()->group);
+        \as_schedule_recurring_action(time(), $interval, 'wp_job_scheduler_handler', $payload, $scheduler->group);
     }
 }
