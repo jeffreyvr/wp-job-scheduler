@@ -21,6 +21,8 @@ trait Dispatchable
 
         $payload = array_merge($initialPayload, Handler::createPayloadFromInstance($job));
 
-        \as_schedule_single_action(time() + $job->delay, 'wp_job_scheduler_handler', $payload, WPJobScheduler::instance()->group);
+        $scheduler = WPJobScheduler::forClass(static::class);
+
+        \as_schedule_single_action(time() + $job->delay, 'wp_job_scheduler_handler', $payload, $scheduler->group);
     }
 }
